@@ -7,7 +7,6 @@ import os
 import html
 from dotenv import load_dotenv
 
-# Загрузка настроек
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 MASTER_PASSWORD = os.getenv("MASTER_PASSWORD")
@@ -15,11 +14,9 @@ MASTER_PASSWORD = os.getenv("MASTER_PASSWORD")
 if not BOT_TOKEN or not MASTER_PASSWORD:
     raise ValueError("Укажите BOT_TOKEN и MASTER_PASSWORD в .env")
 
-# Настройка логгера
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Инициализация БД
 init_db()
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -42,7 +39,7 @@ async def add_password_handler(update: Update, context: ContextTypes.DEFAULT_TYP
     await update.message.reply_text(
         "Введите данные в формате:\n"
         "`сервис логин пароль`\n\n"
-        "Пример: `github myuser secret123`",
+        "Пример: `github user pass123`",
         parse_mode="Markdown"
     )
     context.user_data['awaiting_add'] = True
@@ -64,7 +61,7 @@ async def get_password_handler(update: Update, context: ContextTypes.DEFAULT_TYP
     results = get_passwords_by_service(user_id, service, MASTER_PASSWORD)
 
     if not results:
-        await update.message.reply_text(f"Ничего не найдено по ключу: <code>{html.escape(service)}</code>", parse_mode="HTML")
+        await update.message.reply_text(f"Ничего не найдено по: <code>{html.escape(service)}</code>", parse_mode="HTML")
         return
 
     response = f"Найдено {len(results)} записей для <code>{html.escape(service)}</code>:\n\n"
@@ -96,7 +93,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         text = update.message.text.strip()
         parts = text.split(maxsplit=2)
         if len(parts) != 3:
-            await update.message.reply_text("Неверный формат. Пример: `github myuser secret123`", parse_mode="Markdown")
+            await update.message.reply_text("Неверный формат. Пример: `github user pass123`", parse_mode="Markdown")
             return
 
         service, login, password = parts
